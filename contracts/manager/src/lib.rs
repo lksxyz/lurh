@@ -63,6 +63,7 @@ pub struct BatchMigrated {
     pub processed: u32,
     pub migrated: u32,
     pub failed: u32,
+    pub quarantined: u32,
     pub total: u32,
     pub cursor: u32,
 }
@@ -74,6 +75,14 @@ pub struct InstanceFailed {
     pub instance: Address,
     pub schema: u32,
     pub code: u32,
+}
+
+#[contractevent]
+pub struct InstanceQuarantined {
+    #[topic]
+    pub tag: String,
+    pub instance: Address,
+    pub schema: u32,
 }
 
 #[contractevent]
@@ -127,6 +136,7 @@ pub enum HistoryAction {
     Executed = 3,
     RolledBack = 4,
     Renounced = 5,
+    Quarantined = 6,
 }
 
 #[contracttype]
@@ -150,6 +160,7 @@ pub struct TagState {
     pub policy: u32,
     pub migrated_count: u32,
     pub failed_count: u32,
+    pub quarantined_count: u32,
     pub cursor: u32,
     pub immutable: bool,
     pub instances: Vec<Address>,
@@ -161,6 +172,7 @@ pub struct Progress {
     pub total: u32,
     pub migrated: u32,
     pub failed: u32,
+    pub quarantined: u32,
     pub cursor: u32,
     pub current_schema: u32,
     pub target_schema: u32,
@@ -177,6 +189,7 @@ pub enum DataKey {
     History(String),
     Failed(InstanceEpochKey),
     Migrated(InstanceEpochKey),
+    Quarantined(InstanceEpochKey),
 }
 
 #[contracttype]
@@ -193,6 +206,7 @@ pub struct BatchReport {
     pub processed: u32,
     pub migrated: u32,
     pub failed: u32,
+    pub quarantined: u32,
     pub total: u32,
     pub cursor: u32,
 }
@@ -268,6 +282,7 @@ impl LurhManager {
             policy,
             migrated_count: 0,
             failed_count: 0,
+            quarantined_count: 0,
             cursor: 0,
             immutable: false,
             instances: Vec::new(&env),
@@ -405,6 +420,7 @@ impl LurhManager {
         state.target_schema = pending.target_schema;
         state.migrated_count = 0;
         state.failed_count = 0;
+        state.quarantined_count = 0;
         state.cursor = 0;
         if state.instances.is_empty() {
             state.current_schema = pending.target_schema;
@@ -446,6 +462,7 @@ impl LurhManager {
                 processed: 0,
                 migrated: state.migrated_count,
                 failed: state.failed_count,
+                quarantined: state.quarantined_count,
                 total,
                 cursor: state.cursor,
             });
@@ -478,6 +495,10 @@ impl LurhManager {
                     .storage()
                     .persistent()
                     .has(&DataKey::Migrated(epoch.clone()))
+                || env
+                    .storage()
+                    .persistent()
+                    .has(&DataKey::Quarantined(epoch.clone()))
             {
                 continue;
             }
@@ -534,7 +555,10 @@ impl LurhManager {
         }
 
         state.cursor = if total == 0 { 0 } else { cursor };
-        if state.failed_count == 0 && state.migrated_count == total && total > 0 {
+        if state.failed_count == 0
+            && state.migrated_count + state.quarantined_count == total
+            && total > 0
+        {
             state.current_schema = target_schema;
         }
         put_tag(&env, &tag, &state);
@@ -544,6 +568,7 @@ impl LurhManager {
             processed,
             migrated: state.migrated_count,
             failed: state.failed_count,
+            quarantined: state.quarantined_count,
             total,
             cursor: state.cursor,
         }
@@ -553,6 +578,7 @@ impl LurhManager {
             processed,
             migrated: state.migrated_count,
             failed: state.failed_count,
+            quarantined: state.quarantined_count,
             total,
             cursor: state.cursor,
         })
@@ -577,12 +603,85 @@ impl LurhManager {
         Ok(())
     }
 
+    /// Admin writes off one unmigratable instance for the current target
+    /// schema. Clears its failure marker; once every other instance is
+    /// migrated/quarantined the schema promotes. Idempotent per epoch.
+    pub fn quarantine_instance(
+        env: Env,
+        admin: Address,
+        tag: String,
+        instance: Address,
+    ) -> Result<(), ManagerError> {
+        require_admin(&env, &admin)?;
+        let mut state = get_tag(&env, &DataKey::Tag(tag.clone()))?;
+        if state.immutable {
+            return Err(ManagerError::Immutable);
+        }
+
+        let target = state.target_schema;
+        let epoch = InstanceEpochKey {
+            tag: tag.clone(),
+            schema: target,
+            instance: instance.clone(),
+        };
+        let qkey = DataKey::Quarantined(epoch.clone());
+        if env.storage().persistent().has(&qkey) {
+            return Ok(());
+        }
+        if state.current_schema == state.target_schema {
+            return Err(ManagerError::AlreadyMigrated);
+        }
+        if !state.instances.iter().any(|a| a == instance) {
+            return Err(ManagerError::NoSuchInstance);
+        }
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::Migrated(epoch.clone()))
+        {
+            return Err(ManagerError::AlreadyMigrated);
+        }
+        let fkey = DataKey::Failed(epoch.clone());
+        if env.storage().persistent().has(&fkey) {
+            env.storage().persistent().remove(&fkey);
+            state.failed_count = state.failed_count.saturating_sub(1);
+        }
+        env.storage().persistent().set(&qkey, &true);
+        env.storage()
+            .persistent()
+            .extend_ttl(&qkey, TTL_THRESHOLD, TTL_EXTEND_TO);
+        state.quarantined_count += 1;
+        if state.failed_count == 0
+            && state.migrated_count + state.quarantined_count == state.instances.len()
+        {
+            state.current_schema = target;
+        }
+        put_tag(&env, &tag, &state);
+        push_history(
+            &env,
+            &tag,
+            HistoryAction::Quarantined,
+            state.current_wasm.clone(),
+            target,
+        );
+        InstanceQuarantined {
+            tag,
+            instance,
+            schema: target,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
     /// Permanently freezes the tag. Irreversible.
     pub fn renounce_upgrade(env: Env, admin: Address, tag: String) -> Result<(), ManagerError> {
         require_admin(&env, &admin)?;
         let mut state = get_tag(&env, &DataKey::Tag(tag.clone()))?;
         if state.immutable {
             return Err(ManagerError::Immutable);
+        }
+        if state.current_schema != state.target_schema {
+            return Err(ManagerError::MigrationStarted);
         }
         state.immutable = true;
         put_tag(&env, &tag, &state);
@@ -616,11 +715,30 @@ impl LurhManager {
         env.executable_refs()
             .extend_ttl(&tag, TTL_THRESHOLD, TTL_EXTEND_TO);
 
+        let abandoned_schema = state.target_schema;
+        for instance in state.instances.iter() {
+            let epoch = InstanceEpochKey {
+                tag: tag.clone(),
+                schema: abandoned_schema,
+                instance,
+            };
+            env.storage()
+                .persistent()
+                .remove(&DataKey::Failed(epoch.clone()));
+            env.storage()
+                .persistent()
+                .remove(&DataKey::Migrated(epoch.clone()));
+            env.storage()
+                .persistent()
+                .remove(&DataKey::Quarantined(epoch));
+        }
+
         state.current_wasm = state.prev_wasm.clone();
         state.current_schema = state.prev_schema;
         state.target_schema = state.prev_schema;
         state.cursor = 0;
         state.failed_count = 0;
+        state.quarantined_count = 0;
         put_tag(&env, &tag, &state);
         env.storage()
             .persistent()
@@ -653,6 +771,12 @@ impl LurhManager {
     ) -> Result<Address, ManagerError> {
         let key = DataKey::Tag(tag.clone());
         let mut state = get_tag(&env, &key)?;
+        if state.immutable {
+            return Err(ManagerError::Immutable);
+        }
+        if state.current_schema != state.target_schema {
+            return Err(ManagerError::MigrationStarted);
+        }
         let manager = env.current_contract_address();
         let address = env
             .deployer()
@@ -694,6 +818,7 @@ impl LurhManager {
             total: state.instances.len(),
             migrated: state.migrated_count,
             failed: state.failed_count,
+            quarantined: state.quarantined_count,
             cursor: state.cursor,
             current_schema: state.current_schema,
             target_schema: state.target_schema,
@@ -724,6 +849,16 @@ impl LurhManager {
                 schema: state.target_schema,
                 instance,
             }))
+    }
+
+    pub fn is_quarantined(env: Env, tag: String, instance: Address) -> Result<bool, ManagerError> {
+        let state = get_tag(&env, &DataKey::Tag(tag.clone()))?;
+        let key = DataKey::Quarantined(InstanceEpochKey {
+            tag,
+            schema: state.target_schema,
+            instance,
+        });
+        Ok(env.storage().persistent().has(&key))
     }
 
 }
@@ -821,6 +956,7 @@ fn push_history(
 mod test {
     extern crate std;
     use super::*;
+    use lurh_vault_common::VaultError;
     use lurh_vault_v1::LurhVaultV1Client;
     use lurh_vault_v2::LurhVaultV2Client;
     use soroban_sdk::{
@@ -1411,5 +1547,142 @@ mod test {
             .unwrap_err()
             .unwrap();
         assert_eq!(err, ManagerError::Immutable);
+    }
+
+    #[test]
+    fn quarantine_excludes_broken_instance_promotes_fleet_and_keeps_exit_open() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let f = setup_fleet(&env);
+        let vaults = deploy_fleet(&env, &f, 3);
+        let a = vaults[0].clone();
+        let b = vaults[1].clone();
+        let c = vaults[2].clone();
+        let u1 = Address::generate(&env);
+        let recipient = Address::generate(&env);
+        let sac = StellarAssetClient::new(&env, &f.token);
+        sac.mint(&u1, &1_000);
+        for v in [&a, &b, &c] {
+            LurhVaultV1Client::new(&env, v).deposit(&u1, &100);
+        }
+        sac.mint(&c, &1);
+
+        propose_and_flip(&env, &f);
+        let report = f.manager.migrate_batch(&f.tag, &5u32);
+        assert_eq!(report.migrated, 2);
+        assert_eq!(report.failed, 1);
+        assert_eq!(report.quarantined, 0);
+        assert_eq!(f.manager.failed_code(&f.tag, &c), Some(13));
+
+        // Guards while migration is pending.
+        let attacker = Address::generate(&env);
+        let err = f
+            .manager
+            .try_renounce_upgrade(&f.admin, &f.tag)
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::MigrationStarted);
+        let err = f
+            .manager
+            .try_deploy_instance(
+                &f.tag,
+                &BytesN::from_array(&env, &[9u8; 32]),
+                &f.token,
+                &attacker,
+            )
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::MigrationStarted);
+        let err = f
+            .manager
+            .try_quarantine_instance(&attacker, &f.tag, &c)
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::NotAdmin);
+        let err = f
+            .manager
+            .try_quarantine_instance(&f.admin, &f.tag, &a)
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::AlreadyMigrated);
+
+        // Unmigrated v2 code still lets users withdraw their balance.
+        let vc = LurhVaultV2Client::new(&env, &c);
+        assert_eq!(vc.schema_version(), 1);
+        assert_eq!(vc.withdraw(&u1, &recipient, &40), 60);
+        assert_eq!(vc.balance(&u1), 60);
+        let err = vc.try_deposit(&u1, &10).unwrap_err().unwrap();
+        assert_eq!(err, VaultError::NotMigrated);
+
+        // Quarantine clears the failure and promotes the fleet.
+        f.manager.quarantine_instance(&f.admin, &f.tag, &c);
+        f.manager.quarantine_instance(&f.admin, &f.tag, &c);
+        assert!(f.manager.is_quarantined(&f.tag, &c));
+        assert_eq!(f.manager.failed_code(&f.tag, &c), None);
+        let state = f.manager.tag_state(&f.tag);
+        assert_eq!(state.current_schema, 2);
+        assert_eq!(state.target_schema, 2);
+        assert_eq!(state.migrated_count, 2);
+        assert_eq!(state.failed_count, 0);
+        assert_eq!(state.quarantined_count, 1);
+        let progress = f.manager.progress(&f.tag);
+        assert_eq!(progress.quarantined, 1);
+        assert_eq!(progress.total, 3);
+
+        // Registry stays frozen during migration; after promotion renounce
+        // works and locks everything.
+        f.manager.renounce_upgrade(&f.admin, &f.tag);
+        assert!(f.manager.tag_state(&f.tag).immutable);
+        let err = f
+            .manager
+            .try_deploy_instance(
+                &f.tag,
+                &BytesN::from_array(&env, &[10u8; 32]),
+                &f.token,
+                &attacker,
+            )
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::Immutable);
+        let err = f
+            .manager
+            .try_migrate_batch(&f.tag, &1u32)
+            .unwrap_err()
+            .unwrap();
+        assert_eq!(err, ManagerError::Immutable);
+    }
+
+    #[test]
+    fn rollback_before_any_migration_clears_epoch_markers() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let f = setup_fleet(&env);
+        let vaults = deploy_fleet(&env, &f, 1);
+        let c = vaults[0].clone();
+        let u1 = Address::generate(&env);
+        let sac = StellarAssetClient::new(&env, &f.token);
+        sac.mint(&u1, &100);
+        LurhVaultV1Client::new(&env, &c).deposit(&u1, &100);
+        sac.mint(&c, &1);
+
+        propose_and_flip(&env, &f);
+        let report = f.manager.migrate_batch(&f.tag, &5u32);
+        assert_eq!(report.migrated, 0);
+        assert_eq!(report.failed, 1);
+        assert_eq!(f.manager.failed_code(&f.tag, &c), Some(13));
+
+        f.manager.rollback(&f.admin, &f.tag);
+        let state = f.manager.tag_state(&f.tag);
+        assert_eq!(state.current_schema, 1);
+        assert_eq!(state.target_schema, 1);
+        assert_eq!(state.failed_count, 0);
+        assert_eq!(state.quarantined_count, 0);
+        assert_eq!(f.manager.failed_code(&f.tag, &c), None);
+
+        // Can queue schema 2 again without manual retry_migrate cleanup.
+        let preflight = BytesN::from_array(&env, &[9u8; 32]);
+        f.manager
+            .propose(&f.admin, &f.tag, &f.h2, &2u32, &POLICY_FULL, &preflight);
+        assert!(f.manager.pending(&f.tag).is_some());
     }
 }

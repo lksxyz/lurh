@@ -1158,6 +1158,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 name = "lurh-manager"
 version = "0.1.0"
 dependencies = [
+ "lurh-vault-common",
  "lurh-vault-v1",
  "lurh-vault-v2",
  "soroban-sdk",

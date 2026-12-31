@@ -15,3 +15,4 @@ soroban-sdk = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 lurh-vault-v1 = { path = "../vault-v1" }
 lurh-vault-v2 = { path = "../vault-v2" }
+lurh-vault-common = { path = "../vault-common" }
