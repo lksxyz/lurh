@@ -53,9 +53,9 @@ async function main() {
     `${preflight.reportHash} == ${flip.preflightHash}`,
   );
   check(
-    "preflight predicted 11 migrate + 1 failure",
-    preflight.summary.total === 12 &&
-      preflight.summary.predictedMigrate === 11 &&
+    "preflight predicted 12 migrate + 1 failure (13 vaults)",
+    preflight.summary.total === 13 &&
+      preflight.summary.predictedMigrate === 12 &&
       preflight.summary.predictedFailures === 1,
     JSON.stringify(preflight.summary),
   );
@@ -67,9 +67,24 @@ async function main() {
   );
   check("early execute rejected with #TooEarly(2)", flip.tooEarlyCapture.code === 2, JSON.stringify(flip.tooEarlyCapture));
   check("post-flip deposit rejected with #NotMigrated(5)", flip.notMigratedCapture.code === 5, JSON.stringify(flip.notMigratedCapture));
+  check(
+    "post-flip withdraw succeeds on unmigrated vault (exit open)",
+    flip.unmigratedWithdrawCapture.ok === true,
+    JSON.stringify(flip.unmigratedWithdrawCapture),
+  );
   check("rollback rejected after migration with #MigrationStarted(6)", flip.rollbackCapture.code === 6, JSON.stringify(flip.rollbackCapture));
-  check("propose after renounce rejected with #Immutable(7)", flip.immutableCapture.code === 7, JSON.stringify(flip.immutableCapture));
   check("poisoned vault failed migration with #ConservationMismatch(13)", flip.poisonFailedCode === 13, String(flip.poisonFailedCode));
+  check(
+    "quarantine promoted fleet to schema 2 while poison stays schema 1",
+    flip.postQuarantineProgress?.current_schema === 2 &&
+      flip.postQuarantineProgress?.target_schema === 2 &&
+      flip.postQuarantineProgress?.migrated === 12 &&
+      flip.postQuarantineProgress?.failed === 0 &&
+      flip.postQuarantineProgress?.quarantined === 1,
+    JSON.stringify(flip.postQuarantineProgress),
+  );
+  check("deposit still rejected on quarantined vault #NotMigrated(5)", flip.depositAfterQuarantineCapture?.code === 5, JSON.stringify(flip.depositAfterQuarantineCapture));
+  check("propose after renounce rejected with #Immutable(7)", flip.immutableCapture.code === 7, JSON.stringify(flip.immutableCapture));
 
   // --- 2. Tx evidence: every recorded tx succeeded (or aged out of RPC) ---
   const txHashes = [];
@@ -90,6 +105,7 @@ async function main() {
   addTx("propose", flip.proposeTx);
   addTx("execute", flip.executeTx);
   for (const b of flip.batches) addTx("migrate_batch", b.txHash);
+  addTx("quarantine", flip.quarantineTx);
   addTx("renounce", flip.renounceTx);
   let okCount = 0;
   const agedOut = [];
@@ -106,8 +122,8 @@ async function main() {
     failed.length ? JSON.stringify(failed) : `${okCount} success, ${agedOut.length} aged out`,
   );
   check(
-    "at least 30 recorded transactions confirmed on-chain",
-    okCount >= 30,
+    "at least 40 recorded transactions confirmed on-chain",
+    okCount >= 40,
     `confirmed=${okCount}, agedOut=${agedOut.length}`,
   );
 
@@ -128,17 +144,35 @@ async function main() {
     prevWasmHex === deploy.vaultV1.wasmHash,
     prevWasmHex,
   );
+  check("tag current_schema is 2", Number(state.current_schema) === 2, String(state.current_schema));
   check("tag target_schema is 2", Number(state.target_schema) === 2, String(state.target_schema));
   check("tag is immutable after renounce", Boolean(state.immutable) === true);
-  check("registry has 12 instances", Number(state.instances?.length) === 12 || (await readView(source, managerId, "instances", [scStr(tag)])).length === 12);
-  check("progress total=12 migrated=11 failed=1", Number(progress.total) === 12 && Number(progress.migrated) === 11 && Number(progress.failed) === 1, JSON.stringify(progress));
+  check(
+    "registry has 13 instances",
+    Number(state.instances?.length) === 13 ||
+      (await readView(source, managerId, "instances", [scStr(tag)])).length === 13,
+  );
+  check(
+    "progress total=13 migrated=12 failed=0 quarantined=1",
+    Number(progress.total) === 13 &&
+      Number(progress.migrated) === 12 &&
+      Number(progress.failed) === 0 &&
+      Number(progress.quarantined) === 1 &&
+      Number(progress.current_schema) === 2 &&
+      Number(progress.target_schema) === 2,
+    JSON.stringify(progress),
+  );
 
   const history = await readView(source, managerId, "history", [scStr(tag)]);
   const actions = history.map((h) => Number(h.action));
-  // HistoryAction: 0 Published, 1 Proposed, 2 Cancelled, 3 Executed, 4 RolledBack, 5 Renounced
+  // 0 Published, 1 Proposed, 2 Cancelled, 3 Executed, 4 RolledBack, 5 Renounced, 6 Quarantined
   check(
-    "history records Published→Proposed→Executed→Renounced",
-    actions.includes(0) && actions.includes(1) && actions.includes(3) && actions.includes(5),
+    "history records Published→Proposed→Executed→Quarantined→Renounced",
+    actions.includes(0) &&
+      actions.includes(1) &&
+      actions.includes(3) &&
+      actions.includes(5) &&
+      actions.includes(6),
     actions.join(","),
   );
 
@@ -154,15 +188,40 @@ async function main() {
     );
     if (v.index === poisonedIndex) {
       const code = await readView(source, managerId, "failed_code", [scStr(tag), scAddr(v.address)]);
+      const quarantined = await readView(source, managerId, "is_quarantined", [scStr(tag), scAddr(v.address)]);
       check(
-        `poison vault[${v.index}] stays schema 1 and failure #13 recorded`,
-        schema === 1 && Number(code) === 13,
-        `schema=${schema} failed_code=${code}`,
+        `poison vault[${v.index}] stays schema 1, quarantined, failure marker cleared`,
+        schema === 1 && (code === undefined || code === null) && Boolean(quarantined) === true,
+        `schema=${schema} failed_code=${code} quarantined=${quarantined}`,
       );
       check(
         `poison vault[${v.index}] tokens = expected + 1 stroop`,
         tokenBal === expected + 1n,
         `${tokenBal} vs ${expected + 1n}`,
+      );
+      check(
+        `poison vault[${v.index}] balances preserved`,
+        adminBal === BigInt(v.adminBalance) && user2Bal === BigInt(v.user2Balance),
+        `admin=${adminBal} user2=${user2Bal}`,
+      );
+      const simDepositPoison = await simulateCall(source, v.address, "deposit", [
+        scAddr(deploy.admin),
+        scI128(1n),
+      ]);
+      check(
+        `poison vault[${v.index}] deposit still blocked #NotMigrated(5)`,
+        simDepositPoison.code === 5,
+        JSON.stringify(simDepositPoison),
+      );
+      const simWithdrawPoison = await simulateCall(source, v.address, "withdraw", [
+        scAddr(deploy.admin),
+        scAddr(deploy.user2),
+        scI128(1n),
+      ]);
+      check(
+        `poison vault[${v.index}] user withdraw still works (funds not locked)`,
+        simWithdrawPoison.ok === true,
+        simWithdrawPoison.ok ? `newBalance=${simWithdrawPoison.value}` : simWithdrawPoison.error,
       );
     } else {
       const total = BigInt(await readView(source, v.address, "total_deposited", []));
