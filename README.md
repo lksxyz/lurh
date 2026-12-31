@@ -53,10 +53,6 @@ bun scripts/verify.mjs          # verification of the fresh run
 
 `deploy.mjs` creates two random keys and funds them via Friendbot. Everything else uses only the testnet RPC.
 
-## Demo video
-
-Optional silent presentation (78s, light theme, 1920×1080): `video/out/lurh-presentation.mp4`. Source and render command are in `video/README.md`. It covers the same flow and numbers shown below; no narration or sound.
-
 ---
 
 ## Live testnet evidence
@@ -187,7 +183,6 @@ scripts/                  Bun: deploy, preflight, flip, verify (lib.mjs shared)
 evidence/                 committed testnet evidence (deploy, preflight, flip, verify)
 docs/adr/                 ADR-0001 (decision, design, costs, risks, AI instructions)
 assets/logo/              Lurh logo (SVG + PNG, transparent and paper-background variants)
-video/                    HyperFrames presentation source + rendered MP4 (optional demo)
 ```
 
 ## Submission checklist status
@@ -197,10 +192,9 @@ video/                    HyperFrames presentation source + rendered MP4 (option
 - [x] No-secret read-only verification (`bun scripts/verify.mjs`: 43/43 built; 40/40 + 3 skipped from fresh checkout)
 - [x] README + evidence tables + threat model
 - [x] `git init` + public GitHub repo (`https://github.com/lksxyz/lurh`)
-- [x] OPTIONAL demo video: `video/out/lurh-presentation.mp4` (silent, 78s)
 - [x] Public repo contains full source, README, testnet contract IDs/tx hashes, and explicit How to run
 - [x] No secrets or private keys committed (`var/keys.json` gitignored; `bun run demo` needs no keys)
-- [x] Third-party fonts licensed (OFL notices in `video/assets/fonts/`); project code MIT-licensed (`LICENSE`)
+- [x] Project code MIT-licensed (`LICENSE`); logo wordmark converted to vector outlines
 - [x] Logo assets: `assets/logo/lurh-logo.svg`, `lurh-mark.svg`, PNG exports
 - [ ] DoraHacks BUIDL submission (user account)
 

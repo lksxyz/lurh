@@ -61,8 +61,7 @@ Lurh has one manager contract, a shared vault storage library, and demo vault co
 | Renounce | [tag immutable](https://stellar.expert/explorer/testnet/tx/c179bd4421bcb45f11b77f250101853c25f824a7911df3f663e3954942ca081d) |
 
 **Final state:** `total=13 migrated=12 failed=0 quarantined=1 current_schema=2 target_schema=2 immutable=true`  
-**Read-only verification:** `43/43 checks passed`, all `44/44` recorded transactions confirmed on testnet.  
-**Demo video:** silent 78-second light-theme presentation at `video/out/lurh-presentation.mp4`.
+**Read-only verification:** `43/43 checks passed`, all `44/44` recorded transactions confirmed on testnet.
 
 ## Tech stack
 
@@ -70,7 +69,6 @@ Lurh has one manager contract, a shared vault storage library, and demo vault co
 - **Contracts layout:** `LurhManager`, `vault-common` shared storage/accounting library, `vault-v1`, `vault-v2`.
 - **Tests:** `cargo test --workspace` — 18 passing (manager 13, vault-v1 3, vault-v2 2).
 - **Scripts:** Bun 1.5 + TypeScript ESM (`@stellar/stellar-sdk 17.5.0`) for deploy, preflight, flip, and verify.
-- **Demo video:** HyperFrames `0.10.84` HTML/CSS/GSAP composition rendered to MP4.
 - **Network:** Stellar Testnet RPC (`https://soroban-testnet.stellar.org`), Friendbot for throwaway test accounts.
 
 ## How to run
@@ -108,7 +106,7 @@ No private keys or environment variables are required for verification. `var/key
 - **Open-source repo:** public GitHub repository with full source, README, tests, and scripts; MIT `LICENSE`.
 - **Runs on Stellar:** testnet contract IDs and transaction hashes above; `evidence/deploy.json`, `preflight.json`, `flip.json`, `verify.json`.
 - **Clear instructions:** README has **Who it is for**, **How to run**, one-command demo, and full reproduction steps.
-- **Original work:** all contracts, scripts, tests, and presentation authored for this submission; third-party font licenses (Inter, JetBrains Mono — OFL) included in `video/assets/fonts/`.
+- **Original work:** all contracts, scripts, tests, and docs authored for this submission; logo wordmark converted to vector outlines.
 - **No secrets:** tracked-file scan is clean; `var/` is ignored.
 
 **Limits (deliberately stated):** testnet only and unaudited; single admin + 60-second timelock, no multisig/PQ quorum or admin rotation; `policy` is recorded metadata only and does not alter enforcement; preflight predicts state/conservation and anchors a report hash but does not fully simulate migration or diff Wasm interfaces; migration is forward-only; a strict conservation mismatch blocks migration until the admin quarantines the instance; registry size is unbounded and batch scanning is not strictly O(limit); no large-fleet benchmark beyond 13 instances.
