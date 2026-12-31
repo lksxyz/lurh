@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="384" viewBox="0 0 516 192" role="img" aria-label="Lurh">
+  <title>Lurh</title>
+  <g transform="translate(16 16)">
+    <rect x="0" y="0" width="160" height="160" rx="36" fill="#1F4FD8"/>
+    <rect x="20" y="18" width="48" height="48" rx="12" fill="#FFFDF8"/>
+    <rect x="72" y="70" width="32" height="32" rx="9" fill="#FFFDF8" opacity="0.88"/>
+    <rect x="106" y="104" width="20" height="20" rx="6" fill="#FFFDF8" opacity="0.72"/>
+    <g fill="#151815">
+      <path transform="translate(196.000 132) scale(0.071289 -0.071289)" d="M96 0V1490H456V306H1116V0Z"/>
+      <path transform="translate(271.553 132) scale(0.071289 -0.071289)" d="M459 -23Q287 -23 191.5 87.0Q96 197 96 392V1056H440V464Q440 370 485.0 320.5Q530 271 612 271Q693 271 742.0 322.5Q791 374 791 482V1056H1135V0H795V171Q742 81 660.0 29.0Q578 -23 459 -23Z"/>
+      <path transform="translate(352.310 132) scale(0.071289 -0.071289)" d="M96 0V1056H429V870H432Q461 971 522.5 1015.5Q584 1060 690 1060Q718 1060 740.5 1059.5Q763 1059 784 1058V774Q765 775 725.0 776.0Q685 777 648 777Q555 777 497.5 715.0Q440 653 440 541V0Z"/>
+      <path transform="translate(402.769 132) scale(0.071289 -0.071289)" d="M440 574V0H96V1490H440V893Q493 980 574.0 1029.5Q655 1079 772 1079Q944 1079 1039.5 969.0Q1135 859 1135 664V0H791V592Q791 686 746.0 735.5Q701 785 619 785Q538 785 489.0 733.5Q440 682 440 574Z"/>
+    </g>
+  </g>
+</svg>
