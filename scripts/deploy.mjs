@@ -1,6 +1,6 @@
 // Deploys a fresh Lurh fleet on Stellar testnet:
-// manager + 12 vaults (CAP-85 ExternalRef) + deposits + one conservation-broken vault.
-// Writes var/keys.json (gitignored) and evidence/deploy.json.
+// manager + 12 healthy vaults + 1 conservation-broken vault (CAP-85 ExternalRef)
+// + deposits. Writes var/keys.json (gitignored) and evidence/deploy.json.
 
 import { Keypair } from "@stellar/stellar-sdk";
 import {
@@ -25,7 +25,7 @@ import {
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 
-const VAULT_COUNT = 12;
+const VAULT_COUNT = 13; // 12 healthy + last one poisoned after deposits
 const TIMELOCK_SECS = 60;
 const STROOPS = 10_000_000n;
 

@@ -99,12 +99,31 @@ async function main() {
   };
   console.log("post-flip deposit simulation:", notMigratedCapture);
 
+  // Users can still exit an unmigrated vault (withdraw is not gated).
+  const lastVault = deploy.vaults[deploy.vaults.length - 1];
+  const unmigratedWithdraw = await simulateCall(admin, lastVault.address, "withdraw", [
+    scAddr(keysAdmin),
+    scAddr(deploy.user2),
+    scI128(1_000_000n),
+  ]);
+  const unmigratedWithdrawCapture = {
+    ok: unmigratedWithdraw.ok,
+    value: unmigratedWithdraw.ok ? String(unmigratedWithdraw.value) : undefined,
+    error: unmigratedWithdraw.ok ? undefined : unmigratedWithdraw.error?.slice(0, 300),
+  };
+  console.log("post-flip withdraw simulation:", unmigratedWithdrawCapture);
+
   // 4. Permissionless batches.
   const batches = [];
   let progress = await readView(admin, managerId, "progress", [scStr(TAG)]);
   for (let i = 0; i < 8; i++) {
     if (Number(progress.current_schema) >= Number(progress.target_schema)) break;
-    if (Number(progress.migrated) + Number(progress.failed) >= Number(progress.total)) break;
+    if (
+      Number(progress.migrated) + Number(progress.failed) + Number(progress.quarantined) >=
+      Number(progress.total)
+    ) {
+      break;
+    }
     const before = { migrated: Number(progress.migrated), failed: Number(progress.failed) };
     const tx = await invoke(admin, managerId, "migrate_batch", [scStr(TAG), scU32(BATCH_LIMIT)]);
     const report = tx.value;
@@ -114,6 +133,7 @@ async function main() {
       processed: Number(report.processed),
       migrated: Number(report.migrated),
       failed: Number(report.failed),
+      quarantined: Number(report.quarantined),
       total: Number(report.total),
       cursor: Number(report.cursor),
     });
@@ -144,7 +164,30 @@ async function main() {
   };
   console.log("rollback simulation:", rollbackCapture);
 
-  // 6. Renounce: tag becomes permanently immutable.
+  // 6. Admin quarantines the broken instance: clears its failure marker and
+  // promotes the fleet schema once every other instance migrated.
+  const quarantine = await invoke(admin, managerId, "quarantine_instance", [
+    scAddr(keysAdmin),
+    scStr(TAG),
+    scAddr(poisoned.address),
+  ]);
+  const postQuarantine = await readView(admin, managerId, "progress", [scStr(TAG)]);
+  const isQuarantined = await readView(admin, managerId, "is_quarantined", [
+    scStr(TAG),
+    scAddr(poisoned.address),
+  ]);
+  const depositAfterQuarantine = await simulateCall(admin, poisoned.address, "deposit", [
+    scAddr(keysAdmin),
+    scI128(1n),
+  ]);
+  const depositAfterQuarantineCapture = {
+    ok: depositAfterQuarantine.ok,
+    code: depositAfterQuarantine.code,
+    error: depositAfterQuarantine.error?.slice(0, 300),
+  };
+  console.log("quarantine tx:", quarantine.hash, "progress:", postQuarantine);
+
+  // 7. Renounce: tag becomes permanently immutable.
   const renounce = await invoke(admin, managerId, "renounce_upgrade", [scAddr(keysAdmin), scStr(TAG)]);
   const proposeAfterRenounce = await simulateCall(admin, managerId, "propose", [
     scAddr(keysAdmin),
@@ -178,10 +221,24 @@ async function main() {
     tooEarlyCapture,
     executeTx: execute.hash,
     notMigratedCapture,
+    unmigratedWithdrawCapture,
     batches,
     poisonFailedCode: poisonFailedCode === undefined ? null : Number(poisonFailedCode),
     poisonVault: poisoned.address,
     rollbackCapture,
+    quarantineTx: quarantine.hash,
+    isQuarantined: Boolean(isQuarantined),
+    postQuarantineProgress: {
+      total: Number(postQuarantine.total),
+      migrated: Number(postQuarantine.migrated),
+      failed: Number(postQuarantine.failed),
+      quarantined: Number(postQuarantine.quarantined),
+      cursor: Number(postQuarantine.cursor),
+      current_schema: Number(postQuarantine.current_schema),
+      target_schema: Number(postQuarantine.target_schema),
+      immutable: Boolean(postQuarantine.immutable),
+    },
+    depositAfterQuarantineCapture,
     renounceTx: renounce.hash,
     immutableCapture,
     final: {
@@ -189,6 +246,7 @@ async function main() {
         total: Number(finalProgress.total),
         migrated: Number(finalProgress.migrated),
         failed: Number(finalProgress.failed),
+        quarantined: Number(finalProgress.quarantined),
         cursor: Number(finalProgress.cursor),
         current_schema: Number(finalProgress.current_schema),
         target_schema: Number(finalProgress.target_schema),
