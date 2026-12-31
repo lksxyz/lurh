@@ -1,0 +1,129 @@
+{
+  "network": "testnet",
+  "completedAt": "2026-12-31T03:08:34.764Z",
+  "tag": "vault",
+  "timelockSecs": 60,
+  "preflightHash": "58b3bf1742f236828ef3656cdb3994042c99ceb795305f3a0e54c4bd34ba5755",
+  "preflightSummary": {
+    "total": 12,
+    "predictedMigrate": 11,
+    "predictedFailures": 1
+  },
+  "proposeTx": "d8c7473e9cf92d5dc494f105d3b492c599bc7f9a8a05ba7bed6d96b78e3d312d",
+  "proposedAt": 1798686422,
+  "eta": 1798686482,
+  "waited": {
+    "ready": true,
+    "etaSec": 1798686482,
+    "waitedSec": "3.4"
+  },
+  "tooEarlyCapture": {
+    "ok": false,
+    "code": 2,
+    "error": "HostError: Error(Contract, #2)"
+  },
+  "executeTx": "1ee4e268b84f75cbaf49675708a2b9fedaf3f58a75e5a6859e5c35d77424d393",
+  "notMigratedCapture": {
+    "ok": false,
+    "code": 5,
+    "error": "HostError: Error(Contract, #5)"
+  },
+  "batches": [
+    {
+      "txHash": "bb73b156d4b6016bae61b0785eb9d6439c3588a95e6e82b5ecb1c35bd9fe86ae",
+      "ledger": 6532566,
+      "processed": 4,
+      "migrated": 4,
+      "failed": 0,
+      "total": 12,
+      "cursor": 4
+    },
+    {
+      "txHash": "68eb76ed4cb3ed4c914cfe642176e84ae170f58235eaf1be4c9e51ef41d53ba0",
+      "ledger": 6532567,
+      "processed": 4,
+      "migrated": 8,
+      "failed": 0,
+      "total": 12,
+      "cursor": 8
+    },
+    {
+      "txHash": "bf1b1496850d419c72e1ca8cb7e418220f01642f6f0f2b014975998a9b38826a",
+      "ledger": 6532568,
+      "processed": 4,
+      "migrated": 11,
+      "failed": 1,
+      "total": 12,
+      "cursor": 0
+    },
+    {
+      "txHash": "5d1b5aa58c70d93b9dc5191f1192446be322e48764397de408791e918d259177",
+      "ledger": 6532569,
+      "processed": 0,
+      "migrated": 11,
+      "failed": 1,
+      "total": 12,
+      "cursor": 0
+    }
+  ],
+  "poisonFailedCode": 13,
+  "poisonVault": "CD6TOOKIAWQJEJK3ETABZNHTL7VJVZEXJTRQZU42ZHS7MRIJXKG76MQU",
+  "rollbackCapture": {
+    "ok": false,
+    "code": 6,
+    "error": "HostError: Error(Contract, #6)"
+  },
+  "renounceTx": "da5dad071e6c295c5972af6cdda2b722a733b7f76f9d3973905a248e6dfcd553",
+  "immutableCapture": {
+    "ok": false,
+    "code": 7,
+    "error": "HostError: Error(Contract, #7)"
+  },
+  "final": {
+    "progress": {
+      "total": 12,
+      "migrated": 11,
+      "failed": 1,
+      "cursor": 0,
+      "current_schema": 1,
+      "target_schema": 2,
+      "immutable": true
+    },
+    "tagStateCurrentWasm": {
+      "0": 28,
+      "1": 85,
+      "2": 180,
+      "3": 219,
+      "4": 189,
+      "5": 152,
+      "6": 15,
+      "7": 228,
+      "8": 158,
+      "9": 23,
+      "10": 15,
+      "11": 148,
+      "12": 229,
+      "13": 212,
+      "14": 206,
+      "15": 24,
+      "16": 176,
+      "17": 253,
+      "18": 136,
+      "19": 156,
+      "20": 37,
+      "21": 121,
+      "22": 230,
+      "23": 1,
+      "24": 130,
+      "25": 47,
+      "26": 33,
+      "27": 83,
+      "28": 78,
+      "29": 174,
+      "30": 27,
+      "31": 53
+    },
+    "tagStateTargetSchema": 2,
+    "tagStateImmutable": true
+  }
+}

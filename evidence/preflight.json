@@ -1,0 +1,191 @@
+{
+  "generatedAt": "2026-12-31T03:06:59.873Z",
+  "network": "testnet",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "manager": "CCJVEWK3AXHFJWE72OFOK2EO5PER3JAID6LV6HHNKXLFYVUPAJDI3G2Y",
+  "tag": "vault",
+  "target": {
+    "wasmHash": "1c55b4dbbd980fe49e170f94e5d4ce18b0fd889c2579e601822f21534eae1b35",
+    "targetSchema": 2
+  },
+  "tagState": {
+    "current_wasm": {
+      "0": 204,
+      "1": 17,
+      "2": 104,
+      "3": 210,
+      "4": 237,
+      "5": 245,
+      "6": 213,
+      "7": 74,
+      "8": 113,
+      "9": 45,
+      "10": 134,
+      "11": 134,
+      "12": 176,
+      "13": 249,
+      "14": 10,
+      "15": 93,
+      "16": 208,
+      "17": 45,
+      "18": 212,
+      "19": 10,
+      "20": 238,
+      "21": 232,
+      "22": 108,
+      "23": 223,
+      "24": 209,
+      "25": 119,
+      "26": 33,
+      "27": 96,
+      "28": 142,
+      "29": 20,
+      "30": 15,
+      "31": 65
+    },
+    "current_schema": 1,
+    "target_schema": 1,
+    "immutable": false
+  },
+  "instances": [
+    {
+      "index": 0,
+      "address": "CADCCMOKOGRDUU4VFMOO7F6MB72BAYVFLPS7NL7KSR6KXIWQ3LTMWWN3",
+      "schema": 1,
+      "adminBalance": "100000000",
+      "user2Balance": "50000000",
+      "expectedTotal": "150000000",
+      "tokenBalance": "150000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 1,
+      "address": "CCJUQIZT63SH5C7GXJ6KII23QDWQ53AJP7YVQTCDPCOO3GMISXWT32YT",
+      "schema": 1,
+      "adminBalance": "110000000",
+      "user2Balance": "0",
+      "expectedTotal": "110000000",
+      "tokenBalance": "110000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 2,
+      "address": "CCJKDLBRK5SFSBEFDHZY5Y3YIZNL5NTJCPCVAVGBYSI4EXOMOUVQ4GW5",
+      "schema": 1,
+      "adminBalance": "120000000",
+      "user2Balance": "0",
+      "expectedTotal": "120000000",
+      "tokenBalance": "120000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 3,
+      "address": "CAIT533477RWF6ECF2YUFAHZGKZCWQAXQOQDPEBISGEY3R5L3OU5J6BR",
+      "schema": 1,
+      "adminBalance": "130000000",
+      "user2Balance": "0",
+      "expectedTotal": "130000000",
+      "tokenBalance": "130000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 4,
+      "address": "CAKMY6ZK6GQRZY2PEKY365WRER2UHX6WDCMFPWUOUQLNA66RNIAOP75T",
+      "schema": 1,
+      "adminBalance": "140000000",
+      "user2Balance": "50000000",
+      "expectedTotal": "190000000",
+      "tokenBalance": "190000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 5,
+      "address": "CBFUGFIQRGE7DSDE2LL4NK6LO4TFPB7QTR4HJA5PNLXLDIR4Q6DAMSU3",
+      "schema": 1,
+      "adminBalance": "150000000",
+      "user2Balance": "0",
+      "expectedTotal": "150000000",
+      "tokenBalance": "150000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 6,
+      "address": "CBT2IU4RPDWCVTBZB4T5UPC6H45EERQMO5E5MG4GVDXMRVASHFYVQGPQ",
+      "schema": 1,
+      "adminBalance": "160000000",
+      "user2Balance": "0",
+      "expectedTotal": "160000000",
+      "tokenBalance": "160000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 7,
+      "address": "CC6EMIXKJWSIFJJYDASMC4MWMTBJNXZCQJFCRCJYHJTQD2K66AAKYX3T",
+      "schema": 1,
+      "adminBalance": "170000000",
+      "user2Balance": "0",
+      "expectedTotal": "170000000",
+      "tokenBalance": "170000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 8,
+      "address": "CAFDE4JMP3YPLUOLM5HFN7JI3WWYRSACEXAKI6QELJVAIBFMUA4TNWQ6",
+      "schema": 1,
+      "adminBalance": "180000000",
+      "user2Balance": "50000000",
+      "expectedTotal": "230000000",
+      "tokenBalance": "230000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 9,
+      "address": "CCGPUOBFWNTMZEZDZ4SI37EVTMMBRTMTVKAKJRSGWWWE3XQVQPUPP5V4",
+      "schema": 1,
+      "adminBalance": "190000000",
+      "user2Balance": "0",
+      "expectedTotal": "190000000",
+      "tokenBalance": "190000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 10,
+      "address": "CA2HHNKWYYT7NSXVUWXO3MUODZKHBBRVYEUFLDEM4JI5YH64RJJ4KEIF",
+      "schema": 1,
+      "adminBalance": "200000000",
+      "user2Balance": "0",
+      "expectedTotal": "200000000",
+      "tokenBalance": "200000000",
+      "conservationOk": true,
+      "predictedOutcome": "migrate"
+    },
+    {
+      "index": 11,
+      "address": "CD6TOOKIAWQJEJK3ETABZNHTL7VJVZEXJTRQZU42ZHS7MRIJXKG76MQU",
+      "schema": 1,
+      "adminBalance": "210000000",
+      "user2Balance": "0",
+      "expectedTotal": "210000000",
+      "tokenBalance": "210000001",
+      "conservationOk": false,
+      "predictedOutcome": "fail:ConservationMismatch(#13)",
+      "note": "direct SAC transfer of 1 stroop breaks conservation"
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "predictedMigrate": 11,
+    "predictedFailures": 1
+  },
+  "reportHash": "58b3bf1742f236828ef3656cdb3994042c99ceb795305f3a0e54c4bd34ba5755"
+}

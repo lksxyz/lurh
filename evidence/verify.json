@@ -1,0 +1,186 @@
+{
+  "verifiedAt": "2026-12-31T03:57:32.495Z",
+  "network": "testnet",
+  "manager": "CCJVEWK3AXHFJWE72OFOK2EO5PER3JAID6LV6HHNKXLFYVUPAJDI3G2Y",
+  "totalChecks": 35,
+  "passed": 35,
+  "failed": 0,
+  "agedOutTxs": 0,
+  "results": [
+    {
+      "name": "preflight hash anchored in proposal equals preflight report hash",
+      "ok": true,
+      "detail": "58b3bf1742f236828ef3656cdb3994042c99ceb795305f3a0e54c4bd34ba5755 == 58b3bf1742f236828ef3656cdb3994042c99ceb795305f3a0e54c4bd34ba5755"
+    },
+    {
+      "name": "preflight predicted 11 migrate + 1 failure",
+      "ok": true,
+      "detail": "{\"total\":12,\"predictedMigrate\":11,\"predictedFailures\":1}"
+    },
+    {
+      "name": "preflight flagged the poisoned vault before flip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "early execute rejected with #TooEarly(2)",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":2,\"error\":\"HostError: Error(Contract, #2)\"}"
+    },
+    {
+      "name": "post-flip deposit rejected with #NotMigrated(5)",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":5,\"error\":\"HostError: Error(Contract, #5)\"}"
+    },
+    {
+      "name": "rollback rejected after migration with #MigrationStarted(6)",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":6,\"error\":\"HostError: Error(Contract, #6)\"}"
+    },
+    {
+      "name": "propose after renounce rejected with #Immutable(7)",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":7,\"error\":\"HostError: Error(Contract, #7)\"}"
+    },
+    {
+      "name": "poisoned vault failed migration with #ConservationMismatch(13)",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "name": "no recorded transaction failed",
+      "ok": true,
+      "detail": "40 success, 0 aged out"
+    },
+    {
+      "name": "at least 30 recorded transactions confirmed on-chain",
+      "ok": true,
+      "detail": "confirmed=40, agedOut=0"
+    },
+    {
+      "name": "tag current_wasm is v2 wasm hash",
+      "ok": true,
+      "detail": "1c55b4dbbd980fe49e170f94e5d4ce18b0fd889c2579e601822f21534eae1b35"
+    },
+    {
+      "name": "tag prev_wasm is v1 wasm hash",
+      "ok": true,
+      "detail": "cc1168d2edf5d54a712d8686b0f90a5dd02dd40aeee86cdfd17721608e140f41"
+    },
+    {
+      "name": "tag target_schema is 2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "tag is immutable after renounce",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "registry has 12 instances",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "progress total=12 migrated=11 failed=1",
+      "ok": true,
+      "detail": "{\"current_schema\":1,\"cursor\":0,\"failed\":1,\"immutable\":true,\"migrated\":11,\"target_schema\":2,\"total\":12}"
+    },
+    {
+      "name": "history records Published→Proposed→Executed→Renounced",
+      "ok": true,
+      "detail": "0,1,3,5"
+    },
+    {
+      "name": "vault[0] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=100000000 user2=50000000 total=150000000 token=150000000 expected=150000000"
+    },
+    {
+      "name": "vault[1] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=110000000 user2=0 total=110000000 token=110000000 expected=110000000"
+    },
+    {
+      "name": "vault[2] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=120000000 user2=0 total=120000000 token=120000000 expected=120000000"
+    },
+    {
+      "name": "vault[3] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=130000000 user2=0 total=130000000 token=130000000 expected=130000000"
+    },
+    {
+      "name": "vault[4] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=140000000 user2=50000000 total=190000000 token=190000000 expected=190000000"
+    },
+    {
+      "name": "vault[5] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=150000000 user2=0 total=150000000 token=150000000 expected=150000000"
+    },
+    {
+      "name": "vault[6] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=160000000 user2=0 total=160000000 token=160000000 expected=160000000"
+    },
+    {
+      "name": "vault[7] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=170000000 user2=0 total=170000000 token=170000000 expected=170000000"
+    },
+    {
+      "name": "vault[8] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=180000000 user2=50000000 total=230000000 token=230000000 expected=230000000"
+    },
+    {
+      "name": "vault[9] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=190000000 user2=0 total=190000000 token=190000000 expected=190000000"
+    },
+    {
+      "name": "vault[10] migrated schema 2, balances preserved",
+      "ok": true,
+      "detail": "schema=2 admin=200000000 user2=0 total=200000000 token=200000000 expected=200000000"
+    },
+    {
+      "name": "poison vault[11] stays schema 1 and failure #13 recorded",
+      "ok": true,
+      "detail": "schema=1 failed_code=13"
+    },
+    {
+      "name": "poison vault[11] tokens = expected + 1 stroop",
+      "ok": true,
+      "detail": "210000001 vs 210000001"
+    },
+    {
+      "name": "live simulation: deposit on migrated vault succeeds",
+      "ok": true,
+      "detail": "newBalance=100000001"
+    },
+    {
+      "name": "live simulation: v2-only withdraw_all exists and succeeds",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "local manager wasm hash matches evidence",
+      "ok": true,
+      "detail": "e0fa9001f01c7767120daf5ad4a4c1a7686e38a357c8a843a79bedaee9e50e5f vs e0fa9001f01c7767120daf5ad4a4c1a7686e38a357c8a843a79bedaee9e50e5f"
+    },
+    {
+      "name": "local vault v1 wasm hash matches evidence",
+      "ok": true,
+      "detail": "cc1168d2edf5d54a712d8686b0f90a5dd02dd40aeee86cdfd17721608e140f41 vs cc1168d2edf5d54a712d8686b0f90a5dd02dd40aeee86cdfd17721608e140f41"
+    },
+    {
+      "name": "local vault v2 wasm hash matches evidence",
+      "ok": true,
+      "detail": "1c55b4dbbd980fe49e170f94e5d4ce18b0fd889c2579e601822f21534eae1b35 vs 1c55b4dbbd980fe49e170f94e5d4ce18b0fd889c2579e601822f21534eae1b35"
+    }
+  ]
+}
