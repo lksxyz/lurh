@@ -60,29 +60,35 @@ impl LurhVaultV2 {
         Ok(balance)
     }
 
+    /// Withdrawals stay open while the instance is unmigrated so users can
+    /// always exit; only `deposit` is gated until `migrate` runs.
     pub fn withdraw(
         env: Env,
         user: Address,
         to: Address,
         amount: i128,
     ) -> Result<i128, VaultError> {
-        ensure_migrated(&env)?;
+        let migrated = common::schema(&env) >= 2;
         let balance = common::withdraw(&env, user, to, amount)?;
-        let total = common::total_deposited(&env) - amount;
-        common::set_total_deposited(&env, total);
+        if migrated {
+            let total = common::total_deposited(&env) - amount;
+            common::set_total_deposited(&env, total);
+        }
         Ok(balance)
     }
 
     pub fn withdraw_all(env: Env, user: Address, to: Address) -> Result<i128, VaultError> {
-        ensure_migrated(&env)?;
         let amount = common::balance(&env, &user);
         if amount == 0 {
             user.require_auth();
             return Ok(0);
         }
+        let migrated = common::schema(&env) >= 2;
         common::withdraw(&env, user, to, amount)?;
-        let total = common::total_deposited(&env) - amount;
-        common::set_total_deposited(&env, total);
+        if migrated {
+            let total = common::total_deposited(&env) - amount;
+            common::set_total_deposited(&env, total);
+        }
         Ok(0)
     }
 
@@ -177,7 +183,7 @@ mod test {
     }
 
     #[test]
-    fn business_calls_are_blocked_until_migrated() {
+    fn deposit_is_blocked_until_migrated_but_withdraw_is_not_gated() {
         let env = Env::default();
         env.mock_all_auths();
         let (vault, _, token, _) = setup(&env);
@@ -187,11 +193,13 @@ mod test {
 
         let err = vault.try_deposit(&user, &10).unwrap_err().unwrap();
         assert_eq!(err, VaultError::NotMigrated);
+        // Withdraw reaches the balance check, not the schema gate.
         let err = vault
             .try_withdraw(&user, &recipient, &1)
             .unwrap_err()
             .unwrap();
-        assert_eq!(err, VaultError::NotMigrated);
+        assert_eq!(err, VaultError::InsufficientBalance);
+        assert_eq!(vault.withdraw_all(&user, &recipient), 0);
     }
 
     #[test]
