@@ -1,0 +1,7 @@
+/target
+/var
+.env
+.env.*
+*.log
+node_modules
+test_snapshots
