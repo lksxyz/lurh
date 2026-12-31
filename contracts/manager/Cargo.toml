@@ -1,0 +1,17 @@
+[package]
+name = "lurh-manager"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+lurh-vault-v1 = { path = "../vault-v1" }
+lurh-vault-v2 = { path = "../vault-v2" }
