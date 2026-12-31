@@ -1,12 +1,12 @@
-<p align="center"><img src="assets/logo/lurh-logo.svg" alt="Lurh" width="420"></p>
+<p align="center"><img src="assets/logo/lurh-logo.svg" alt="Luruh" width="420"></p>
 
-# Lurh — upgrade safety + state migration for Stellar CAP-85 fleets
+# Luruh — upgrade safety + state migration for Stellar CAP-85 fleets
 
 **Stellar Hacks: Full Orbit** entry.
 
 CAP-85 removes N upgrade transactions for an instance fleet — it does **not** remove N state-migration transactions. The nine competing Full Orbit fleet/upgrade submissions answer *who may flip the ref and how safely*. None handle what happens **after** the flip: per-instance storage still holds the old schema.
 
-Lurh is the missing layer:
+Luruh is the missing layer:
 
 - **Schema gate** — every instance reports `schema_version()`. After the flip, unmigrated instances reject `deposit` with `#NotMigrated` until migrated. `withdraw` stays open so users can always exit.
 - **Permissionless bounded migration** — `migrate_batch(tag, limit ≤ 16)` walks the registry with a resumable cursor, isolates failures via `try_invoke`, records per-instance error codes, and promotes the fleet schema when `migrated + quarantined == total && failed == 0`.
