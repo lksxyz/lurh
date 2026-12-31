@@ -15,22 +15,32 @@ Lurh is the missing layer:
 
 Live on Stellar testnet. Read-only verification passes with no secrets: **43/43 checks** in a built repo, **40/40 (+3 skipped wasm-hash checks)** from a fresh checkout without `target/`.
 
----
+## Who it is for
 
-## Quickstart verification (no secrets, no transactions)
+Protocol teams that deploy multiple instances of the same contract under one CAP-85 executable reference (vaults, markets, pools, accounts) and need to change contract code without leaving each instance's stored data behind. Also useful to auditors and operators who need an on-chain, permissionless migration progress trail.
 
-Prerequisites: Bun (`bun`), Rust 1.91+, Stellar CLI 30.1.0 (only for building).
+## How to run
+
+### One-command judge demo (read-only, no secrets)
+
+Prerequisites: Bun (`bun`). Rust 1.91+ and Stellar CLI 30.1.0 are needed only to rebuild wasm from source.
+
+```bash
+bun install
+bun run demo                    # alias of `bun scripts/verify.mjs`
+```
+
+`bun run demo` is the one command that starts the demo: it reads committed `evidence/` and public testnet RPC, checks every recorded transaction, contract state, balance, rejection code, quarantine marker, and live v2 behavior via simulation. It sends no transactions and needs no keys or environment variables. It exits non-zero if any claim below fails. Last run: **43/43 checks, 44/44 recorded transactions `SUCCESS`** (built repo); from a fresh checkout without `target/`: **40/40 + 3 skipped wasm-hash checks**.
+
+### Build and test from source
 
 ```bash
 stellar contract build          # builds 3 wasm into target/wasm32v1-none/release/
 cargo test --workspace          # 18 tests (manager 13, vault-v1 3, vault-v2 2)
-bun install
-bun scripts/verify.mjs          # read-only: reads evidence/ + live testnet RPC, sends nothing
+bun scripts/verify.mjs          # same read-only verification
 ```
 
-`verify` exits non-zero if any claim below fails. It checks recorded tx hashes on-chain, live manager/vault state, balances, rejection error codes, quarantine state, user exit, and live v2 behavior via simulation. Last run: **43/43 checks, 44/44 recorded transactions `SUCCESS`** (built repo).
-
-## Full reproduction on testnet (needs testnet funds, no existing keys)
+### Full reproduction on testnet (needs testnet funds, no existing keys)
 
 ```bash
 bun scripts/deploy.mjs          # manager + 12 healthy vaults + 1 poisoned vault + deposits; keys → var/keys.json (gitignored)
@@ -40,6 +50,10 @@ bun scripts/verify.mjs          # verification of the fresh run
 ```
 
 `deploy.mjs` creates two random keys and funds them via Friendbot. Everything else uses only the testnet RPC.
+
+## Demo video
+
+Optional silent presentation (78s, light theme, 1920×1080): `video/out/lurh-presentation.mp4`. Source and render command are in `video/README.md`. It covers the same flow and numbers shown below; no narration or sound.
 
 ---
 
@@ -179,6 +193,10 @@ docs/adr/                 ADR-0001 (decision, design, costs, risks, AI instructi
 - [x] No-secret read-only verification (`bun scripts/verify.mjs`: 43/43 built; 40/40 + 3 skipped from fresh checkout)
 - [x] README + evidence tables + threat model
 - [x] `git init` + public GitHub repo (`https://github.com/lksxyz/lurh`)
+- [x] OPTIONAL demo video: `video/out/lurh-presentation.mp4` (silent, 78s)
+- [x] Public repo contains full source, README, testnet contract IDs/tx hashes, and explicit How to run
+- [x] No secrets or private keys committed (`var/keys.json` gitignored; `bun run demo` needs no keys)
+- [x] Third-party fonts licensed (OFL notices in `video/assets/fonts/`); project code MIT-licensed (`LICENSE`)
 - [ ] DoraHacks BUIDL submission (user account)
 
 ---

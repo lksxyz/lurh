@@ -6,7 +6,8 @@
     "deploy": "bun scripts/deploy.mjs",
     "preflight": "bun scripts/preflight.mjs",
     "flip": "bun scripts/flip.mjs",
-    "verify": "bun scripts/verify.mjs"
+    "verify": "bun scripts/verify.mjs",
+    "demo": "bun scripts/verify.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
